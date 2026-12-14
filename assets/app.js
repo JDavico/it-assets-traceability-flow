@@ -4,10 +4,11 @@
   const data = window.IT_ASSETS_DATA;
   if (!data) return;
 
-  const VIEW_ORDER = ["bpmn", "arquitectura", "webapps"];
+  const VIEW_ORDER = ["bpmn", "webapps", "arquitectura"];
   const STORAGE_THEME = "it_assets_flow_theme";
   let masterViewer = null;
   let webAppViewer = null;
+  let resetArchSelection = null;
   let currentWebAppKey = "etiquetas";
 
   const TYPE_LABELS = {
@@ -108,6 +109,7 @@
       } else if (ev.key === "Escape") {
         masterViewer?.clearSelection?.();
         webAppViewer?.clearSelection?.();
+        resetArchSelection?.();
       } else if (ev.key.toLowerCase() === "t") {
         const current = document.documentElement.getAttribute("data-theme") || "light";
         applyTheme(current === "dark" ? "light" : "dark");
@@ -119,62 +121,291 @@
 
   function renderKpis() {
     const grid = $("#kpi-grid");
+    if (!grid) return;
     grid.innerHTML = data.kpis
       .map(
         (k) => `
-        <div class="kpi-card">
-          <dt>${k.label}</dt>
+        <div class="kpi-chip">
           <dd>${k.value}</dd>
+          <dt>${k.label}</dt>
         </div>`
       )
       .join("");
   }
 
-  function renderMaestro() {
-    const layersBoard = $("#layers-board");
-    const circuitsSplit = $("#circuits-split");
+  function renderArquitectura() {
+    renderArchSvg();
+    renderArchSubpanels();
+    initArchSubtabs();
+  }
 
-    layersBoard.innerHTML = data.layers
-      .map(
-        (layer) => `
-        <button type="button" class="layer-card" data-inspect="${layer.id}" data-accent="${layer.accent}">
-          <span class="card-tag">${layer.tag}</span>
-          <h4>${layer.title}</h4>
-          <p>${layer.short}</p>
-        </button>`
-      )
-      .join("");
+  function renderArchSvg() {
+    const mount = $("#arch-svg-mount");
+    if (!mount || !data.archNodes) return;
 
-    circuitsSplit.innerHTML = data.circuits
-      .map(
-        (c) => `
-        <button type="button" class="circuit-card" data-inspect="${c.id}">
-          <span class="card-tag">${c.tag}</span>
-          <h4>${c.title}</h4>
-          <p>${c.short}</p>
-          <ol class="circuit-steps">
-            ${c.steps.map((s) => `<li>${s}</li>`).join("")}
-          </ol>
-        </button>`
-      )
-      .join("");
-
-    const allItems = [...data.layers, ...data.circuits];
-    const selectItem = (id) => {
-      const item = allItems.find((x) => x.id === id) || allItems[0];
-      $$("[data-inspect]").forEach((btn) => {
-        btn.classList.toggle("is-selected", btn.dataset.inspect === item.id);
-      });
-      $("#inspector-title").textContent = item.title;
-      $("#inspector-summary").textContent = item.short;
-      $("#inspector-bullets").innerHTML = item.bullets.map((b) => `<li>${b}</li>`).join("");
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs = {}, parent = null) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      if (parent) parent.appendChild(n);
+      return n;
     };
 
-    $$("[data-inspect]").forEach((btn) => {
-      btn.addEventListener("click", () => selectItem(btn.dataset.inspect));
+    const svg = mk("svg", {
+      class: "arch-svg",
+      viewBox: "0 0 1110 478",
+      role: "img",
+      "aria-label": "Diagrama interactivo de arquitectura de IT Assets Traceability App"
     });
 
-    selectItem("appsheet");
+    const defs = mk("defs", {}, svg);
+    const addMarker = (id, color, rev = false) => {
+      const m = mk("marker", {
+        id, markerWidth: 11, markerHeight: 11,
+        refX: rev ? 2 : 9, refY: 5.5,
+        orient: "auto", markerUnits: "userSpaceOnUse"
+      }, defs);
+      mk("path", {
+        d: rev ? "M9 2 L2 5.5 L9 9" : "M2 2 L9 5.5 L2 9",
+        fill: "none", stroke: color, "stroke-width": 2.2,
+        "stroke-linecap": "round", "stroke-linejoin": "round"
+      }, m);
+    };
+    addMarker("arch-arr", "var(--edge-default)", false);
+    addMarker("arch-arr-rev", "var(--edge-default)", true);
+    addMarker("arch-arr-hi", "var(--brand-emerald)", false);
+    addMarker("arch-arr-hi-rev", "var(--brand-emerald)", true);
+
+    /* Contenedor Google Workspace */
+    mk("rect", { x: 254, y: 14, width: 598, height: 452, rx: 16, class: "arch-boundary" }, svg);
+    const bLbl = mk("text", { x: 553, y: 36, "text-anchor": "middle", class: "arch-boundary-label" }, svg);
+    bLbl.textContent = "Google Workspace de la organización (costo adicional cero)";
+
+    const linksG = mk("g", { class: "arch-links-layer" }, svg);
+    const nodesG = mk("g", { class: "arch-nodes-layer" }, svg);
+
+    data.archLinks.forEach((lk) => {
+      const g = mk("g", {
+        class: "arch-link-group",
+        "data-from": lk.from,
+        "data-to": lk.to
+      }, linksG);
+      const d = lk.pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join(" ");
+      const pAttrs = {
+        d, class: "arch-link",
+        "marker-end": "url(#arch-arr)"
+      };
+      if (lk.bidir) pAttrs["marker-start"] = "url(#arch-arr-rev)";
+      mk("path", pAttrs, g);
+
+      const mid = lk.pts[Math.floor(lk.pts.length / 2)];
+      const prev = lk.pts[Math.max(0, Math.floor(lk.pts.length / 2) - 1)];
+      const lx = lk.labelAt ? lk.labelAt[0] : (mid[0] + prev[0]) / 2;
+      const ly = lk.labelAt ? lk.labelAt[1] : (mid[1] + prev[1]) / 2 - 6;
+      const t = mk("text", { x: lx, y: ly, class: "arch-link-label" }, g);
+      t.textContent = lk.label;
+    });
+
+    data.archNodes.forEach((n) => {
+      const g = mk("g", {
+        class: "arch-node",
+        "data-arch-id": n.id,
+        role: "button",
+        tabindex: "0",
+        "aria-label": `${n.title}: ${n.sub}`
+      }, nodesG);
+
+      mk("rect", {
+        x: n.x, y: n.y, width: n.w, height: n.h, rx: 12,
+        class: "arch-node-rect", stroke: n.accent
+      }, g);
+      mk("rect", {
+        x: n.x + 1, y: n.y + 1, width: n.w - 2, height: 7, rx: 4,
+        fill: n.accent
+      }, g);
+
+      const tagT = mk("text", {
+        x: n.x + n.w / 2, y: n.y + 28,
+        "text-anchor": "middle", class: "arch-node-tag", fill: n.accent
+      }, g);
+      tagT.textContent = n.tag;
+
+      const titleT = mk("text", {
+        x: n.x + n.w / 2, y: n.y + n.h / 2 + 4,
+        "text-anchor": "middle", class: "arch-node-title"
+      }, g);
+      titleT.textContent = n.title;
+
+      const subT = mk("text", {
+        x: n.x + n.w / 2, y: n.y + n.h / 2 + 24,
+        "text-anchor": "middle", class: "arch-node-sub"
+      }, g);
+      subT.textContent = n.sub;
+
+      const activate = (ev) => {
+        ev?.stopPropagation?.();
+        if (selectedArchId === n.id) showAllConnections();
+        else selectArchNode(n.id);
+      };
+      g.addEventListener("click", activate);
+      g.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          activate(ev);
+        }
+      });
+    });
+
+    svg.addEventListener("click", (ev) => {
+      if (!ev.target.closest(".arch-node")) {
+        showAllConnections();
+      }
+    });
+
+    mount.innerHTML = "";
+    mount.appendChild(svg);
+
+    let selectedArchId = null;
+
+    function selectArchNode(id) {
+      const item = data.archNodes.find((x) => x.id === id) || data.archNodes[0];
+      selectedArchId = item.id;
+      const connected = new Set([item.id]);
+
+      svg.querySelectorAll(".arch-link-group").forEach((lg) => {
+        const hit = lg.dataset.from === item.id || lg.dataset.to === item.id;
+        lg.classList.toggle("is-highlight", hit);
+        lg.classList.toggle("is-dimmed", !hit);
+        const p = lg.querySelector(".arch-link");
+        if (p) {
+          p.setAttribute("marker-end", hit ? "url(#arch-arr-hi)" : "url(#arch-arr)");
+          if (p.hasAttribute("marker-start")) {
+            p.setAttribute("marker-start", hit ? "url(#arch-arr-hi-rev)" : "url(#arch-arr-rev)");
+          }
+        }
+        if (hit) {
+          connected.add(lg.dataset.from);
+          connected.add(lg.dataset.to);
+        }
+      });
+
+      svg.querySelectorAll(".arch-node").forEach((ng) => {
+        const nid = ng.dataset.archId;
+        ng.classList.toggle("is-selected", nid === item.id);
+        ng.classList.toggle("is-dimmed", !connected.has(nid));
+      });
+
+      $("#arch-ins-tag").textContent = item.tag;
+      $("#arch-ins-title").textContent = item.title;
+      $("#arch-ins-summary").textContent = item.summary;
+      $("#arch-ins-bullets").innerHTML = item.bullets.map((b) => `<li>${b}</li>`).join("");
+    }
+
+    function showAllConnections() {
+      selectedArchId = null;
+      svg.querySelectorAll(".arch-link-group").forEach((lg) => {
+        lg.classList.remove("is-highlight", "is-dimmed");
+        const p = lg.querySelector(".arch-link");
+        if (p) {
+          p.setAttribute("marker-end", "url(#arch-arr)");
+          if (p.hasAttribute("marker-start")) {
+            p.setAttribute("marker-start", "url(#arch-arr-rev)");
+          }
+        }
+      });
+      svg.querySelectorAll(".arch-node").forEach((ng) => {
+        ng.classList.remove("is-selected", "is-dimmed");
+      });
+      $("#arch-ins-tag").textContent = "Vista global";
+      $("#arch-ins-title").textContent = "Ecosistema completo";
+      $("#arch-ins-summary").textContent = "Cuatro capas sobre Google Workspace conectadas con el personal de TI, colaboradores y periféricos de campo sin costo adicional de licencia.";
+      $("#arch-ins-bullets").innerHTML = [
+        "Haz clic en cualquier bloque del diagrama para aislar únicamente sus entradas y salidas.",
+        "Vuelve a hacer clic sobre el mismo bloque (o en el fondo) para restaurar la vista completa.",
+        "Usa las pestañas superiores para explorar los dos circuitos, el modelo de 31 tablas o las reglas de seguridad y alcance."
+      ].map((b) => `<li>${b}</li>`).join("");
+    }
+
+    resetArchSelection = showAllConnections;
+    $("#btn-arch-all")?.addEventListener("click", showAllConnections);
+    showAllConnections();
+  }
+
+  function renderArchSubpanels() {
+    const circuitsWrap = $("#circuits-split");
+    if (circuitsWrap) {
+      circuitsWrap.innerHTML = data.circuits
+        .map(
+          (c) => `
+          <article class="circuit-static-card">
+            <span class="card-tag">${c.tag}</span>
+            <h4>${c.title}</h4>
+            <p>${c.short}</p>
+            <ol class="circuit-steps">
+              ${c.steps.map((s) => `<li>${s}</li>`).join("")}
+            </ol>
+            <ul class="inspector-list">
+              ${c.bullets.map((b) => `<li>${b}</li>`).join("")}
+            </ul>
+          </article>`
+        )
+        .join("");
+    }
+
+    const booksWrap = $("#books-grid");
+    if (booksWrap && data.dataModel) {
+      booksWrap.innerHTML = data.dataModel
+        .map(
+          (book) => `
+          <article class="book-card" data-accent="${book.accent}">
+            <div class="book-head">
+              <h4>${book.book}</h4>
+              <span class="card-tag">${book.stats}</span>
+            </div>
+            <div class="domain-list">
+              ${book.groups
+                .map(
+                  (g) => `
+                  <div class="domain-item">
+                    <strong>${g.name}</strong>
+                    <span>${g.detail}</span>
+                  </div>`
+                )
+                .join("")}
+            </div>
+          </article>`
+        )
+        .join("");
+    }
+
+    const govWrap = $("#gov-grid");
+    if (govWrap && data.governance) {
+      govWrap.innerHTML = data.governance
+        .map(
+          (g) => `
+          <article class="info-card">
+            <span class="card-tag">${g.tag}</span>
+            <h4>${g.title}</h4>
+            <ul class="inspector-list">
+              ${g.items.map((it) => `<li>${it}</li>`).join("")}
+            </ul>
+          </article>`
+        )
+        .join("");
+    }
+  }
+
+  function initArchSubtabs() {
+    const tabs = $$("[data-arch-tab]");
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.archTab;
+        tabs.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+        $$(".arch-subpanel").forEach((p) => {
+          p.hidden = p.id !== `arch-tab-${key}`;
+        });
+      });
+    });
   }
 
   function openWebAppSubflow(key) {
@@ -332,8 +563,8 @@
 
   renderKpis();
   initMasterBpmn();
-  renderMaestro();
   initWebAppsBpmn();
+  renderArquitectura();
   initTheme();
   initFullscreen();
   initNavigation();

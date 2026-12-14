@@ -4,68 +4,161 @@ window.IT_ASSETS_DATA = {
     { value: "4", label: "Capas en Google Workspace" },
     { value: "6", label: "Web Apps en Apps Script" },
     { value: "31", label: "Tablas en 2 libros (175 campos)" },
-    { value: "27", label: "Casos de uso confirmados" }
+    { value: "S/ 0", label: "Costo adicional de licencia" }
   ],
-  layers: [
+  archNodes: [
+    {
+      id: "ti",
+      zone: "external",
+      tag: "Actor principal",
+      title: "Personal de TI",
+      sub: "Web / móvil · registro y subida PDF",
+      accent: "#1b5e4a",
+      x: 24, y: 58, w: 190, h: 108,
+      summary: "Soporte TI y Jefatura de TI operan la aplicación desde escritorio o celular con la misma interfaz y menús.",
+      bullets: [
+        "Registra activos, asignaciones, colaboradores y cuentas de sistema desde oficina o sede.",
+        "Actualiza manualmente el estado del activo tras la inspección física en cada devolución o incidencia.",
+        "Una sola cuenta administradora puede eliminar registros; el resto opera sin permiso de borrado."
+      ]
+    },
+    {
+      id: "escaner",
+      zone: "external",
+      tag: "Digitalización",
+      title: "Escáner PDF",
+      sub: "Digitaliza cargos y protocolos",
+      accent: "#546e7a",
+      x: 24, y: 204, w: 190, h: 86,
+      summary: "Convierte los documentos firmados en papel y con huella en archivos PDF legibles para archivo en Drive.",
+      bullets: [
+        "Digitaliza cargos individuales, cargos masivos y protocolos de informática firmados.",
+        "Permite conservar en la misma asignación tanto la entrega como la devolución firmada."
+      ]
+    },
+    {
+      id: "colaborador",
+      zone: "external",
+      tag: "Responsable",
+      title: "Colaborador",
+      sub: "No usa la app · firma papel + huella",
+      accent: "#546e7a",
+      x: 24, y: 328, w: 190, h: 108,
+      summary: "Recibe los equipos y formaliza la custodia o políticas mediante firma manuscrita y huella digital.",
+      bullets: [
+        "No requiere licencia ni acceso a AppSheet ni a las Web Apps.",
+        "Firma el cargo de entrega con huella (y la devolución en el mismo documento sin repetir huella).",
+        "Firma con huella el Protocolo de Informática y Comunicaciones tras la capacitación."
+      ]
+    },
     {
       id: "appsheet",
-      accent: "appsheet",
+      zone: "workspace",
       tag: "Capa 01 · Interfaz móvil y web",
       title: "AppSheet",
-      short: "Aplicación operativa usada por Soporte TI y Jefatura de TI desde web o celular, con validaciones de captura y trabajo sin conexión.",
+      sub: "Formularios, validaciones y modo offline",
+      accent: "#2f7db3",
+      x: 280, y: 170, w: 224, h: 156,
+      summary: "Aplicación operativa incluida en Google Workspace Core para gestión diaria, validaciones y trabajo sin conexión en sedes remotas.",
       bullets: [
-        "Todos los integrantes de TI ven los mismos menús para registrar activos, asignaciones, colaboradores y cuentas.",
-        "Solo una cuenta administradora puede eliminar registros; el resto opera con privilegios de consulta, creación y actualización.",
-        "Incluye lector QR integrado para abrir la ficha editable del equipo y un panel con totales de activos y asignaciones.",
-        "No envía correos ni ejecuta bots automáticos: el estado del cargo se calcula por fórmula según los archivos adjuntos."
+        "Valida serie única obligatoria, activo En stock sin asignación abierta y colaborador Activo.",
+        "Impide pasar a En reparación un equipo cuya asignación mantiene Cargo pendiente.",
+        "Calcula automáticamente el estado del cargo (Pendiente → Subido → Cerrado) según archivos adjuntos.",
+        "Incluye lector QR integrado para abrir la ficha editable y panel con totales de inventario."
       ]
     },
     {
       id: "sheets",
-      accent: "sheets",
+      zone: "workspace",
       tag: "Capa 02 · Persistencia relacional",
       title: "Google Sheets",
-      short: "Dos libros estructurados que concentran el inventario, las asignaciones, los documentos y los catálogos maestros.",
+      sub: "2 libros · 31 tablas · 175 campos",
+      accent: "#299765",
+      x: 590, y: 48, w: 236, h: 112,
+      summary: "Almacena todo el inventario, historial de asignaciones, cuentas, documentos vinculados y catálogos en dos libros separados.",
       bullets: [
-        "Libro de Activos TI: 24 tablas y 145 campos (activos, asignaciones, cuentas de sistema, documentos y catálogos técnicos).",
-        "Libro Organizacional: 7 tablas y 30 campos (empresas, sedes físicas, áreas, puestos y directorio de colaboradores).",
-        "Total verificado: 31 tablas y 175 campos con serie única obligatoria por activo y relaciones por identificador.",
-        "Capacidad operativa dentro de las licencias corporativas existentes de Google Workspace (costo adicional cero)."
+        "Libro de Activos TI: 24 tablas y 145 campos (inventario, asignaciones, accesos, formatos y catálogos técnicos).",
+        "Libro Organizacional: 7 tablas y 30 campos (empresas, sedes físicas, ubicaciones, áreas, puestos y colaboradores).",
+        "Soporta operación multisede dentro de las licencias existentes sin servidor ni base de datos externa."
       ]
     },
     {
       id: "script",
-      accent: "script",
-      tag: "Capa 03 · Servicios documentales y QR",
+      zone: "workspace",
+      tag: "Capa 03 · Servicios documentales",
       title: "Google Apps Script",
-      short: "Seis aplicaciones web que generan etiquetas QR, ficha digital de consulta y documentos oficiales en PDF listos para imprimir o archivar.",
+      sub: "6 Web Apps · QR y PDF oficiales",
+      accent: "#6d59b8",
+      x: 590, y: 186, w: 236, h: 136,
+      summary: "Seis aplicaciones web dedicadas que generan etiquetas QR, ficha digital de consulta y documentos oficiales en PDF.",
       bullets: [
-        "Cinco Web Apps trabajan en solo lectura frente a los libros: etiquetas, consulta QR, cargos individuales, protocolo y alta/baja de cuentas.",
-        "La sexta Web App (cargos masivos) agrupa varios equipos homogéneos en un solo PDF y distribuye el archivo firmado a cada asignación.",
-        "La consulta por QR y los cargos masivos validan la cuenta de correo corporativa del personal de TI autorizado.",
-        "Ninguna Web App crea o desactiva cuentas reales en sistemas externos ni cambia automáticamente el estado del activo."
+        "5 Web Apps en solo lectura: etiquetas QR, consulta QR, cargos individuales, protocolo y alta/baja de cuentas.",
+        "1 Web App con escritura controlada (cargos masivos): valida encabezado homogéneo y replica el PDF firmado a cada asignación.",
+        "Valida correo corporativo de TI en Consulta QR y en Cargos masivos para evitar exposición de datos."
       ]
     },
     {
       id: "drive",
-      accent: "drive",
+      zone: "workspace",
       tag: "Capa 04 · Plantillas y repositorio",
       title: "Google Drive",
-      short: "Almacena las plantillas oficiales vigentes por empresa y tipo de equipo, además de los PDF firmados y escaneados.",
+      sub: "Plantillas oficiales y PDF escaneados",
+      accent: "#c98a1c",
+      x: 590, y: 348, w: 236, h: 102,
+      summary: "Resguarda las plantillas oficiales vigentes por empresa y tipo de equipo, así como los PDF firmados y escaneados.",
       bullets: [
-        "Plantillas de cargos individuales y masivos en formato hoja de cálculo, respetando la razón social del activo.",
-        "Plantillas del Protocolo de Informática y Comunicaciones y de formatos de alta y baja en documentos oficiales.",
-        "Carpetas de custodia con acceso restringido al área de TI donde se archivan entregas, devoluciones, protocolos y formatos.",
-        "Cada archivo subido queda vinculado directamente al registro de la asignación o del colaborador correspondiente."
+        "Plantillas de cargos individuales (10 tipos) y masivos (5 tipos) en hojas de cálculo oficiales sin modificar originales.",
+        "Plantillas de protocolo y formatos de alta/baja en documentos oficiales por empresa.",
+        "Carpetas restringidas al área de TI donde quedan vinculados los documentos de respaldo."
+      ]
+    },
+    {
+      id: "camara",
+      zone: "device",
+      tag: "Verificación en campo",
+      title: "Celular con cámara",
+      sub: "Escanea QR → Ficha digital TI",
+      accent: "#1b5e4a",
+      x: 892, y: 146, w: 194, h: 96,
+      summary: "Permite consultar en segundos responsable, sede y estado de un activo físico rotulado sin abrir AppSheet.",
+      bullets: [
+        "Abre la Web App de consulta QR y valida que la sesión pertenezca al equipo de TI.",
+        "Muestra ficha digital de solo lectura exportable como imagen."
+      ]
+    },
+    {
+      id: "impresora",
+      zone: "device",
+      tag: "Rotulado físico",
+      title: "Impresora térmica",
+      sub: "Imprime etiquetas adhesivas QR",
+      accent: "#c98a1c",
+      x: 892, y: 274, w: 194, h: 96,
+      summary: "Emite las etiquetas físicas con código QR a partir del PDF generado por la Web App de etiquetas.",
+      bullets: [
+        "Impresión estandarizada en formato de etiqueta adhesiva para identificar cada activo en campo.",
+        "Habilita tanto la consulta externa (ficha digital) como la búsqueda interna editable en AppSheet."
       ]
     }
+  ],
+  archLinks: [
+    { id: "al1", from: "ti", to: "appsheet", bidir: true, label: "opera / consulta", labelAt: [218, 176], pts: [[214, 112], [242, 112], [242, 224], [280, 224]] },
+    { id: "al2", from: "colaborador", to: "escaner", bidir: false, label: "papel firmado", labelAt: [119, 313], pts: [[119, 328], [119, 290]] },
+    { id: "al3", from: "escaner", to: "ti", bidir: false, label: "PDF legible", labelAt: [119, 189], pts: [[119, 204], [119, 166]] },
+    { id: "al4", from: "appsheet", to: "sheets", bidir: true, label: "lee y escribe", labelAt: [546, 94], pts: [[504, 214], [546, 214], [546, 104], [590, 104]] },
+    { id: "al5", from: "appsheet", to: "script", bidir: false, label: "abre con ID", labelAt: [547, 245], pts: [[504, 254], [590, 254]] },
+    { id: "al6", from: "appsheet", to: "drive", bidir: false, label: "archiva PDF", labelAt: [546, 415], pts: [[504, 294], [546, 294], [546, 399], [590, 399]] },
+    { id: "al7", from: "sheets", to: "script", bidir: true, label: "solo lectura (salvo masivo)", labelAt: [708, 177], pts: [[708, 160], [708, 186]] },
+    { id: "al8", from: "drive", to: "script", bidir: false, label: "copia plantilla", labelAt: [708, 339], pts: [[708, 348], [708, 322]] },
+    { id: "al9", from: "script", to: "camara", bidir: true, label: "ficha QR TI", labelAt: [860, 184], pts: [[826, 224], [860, 224], [860, 194], [892, 194]] },
+    { id: "al10", from: "script", to: "impresora", bidir: false, label: "PDF etiqueta", labelAt: [860, 338], pts: [[826, 286], [860, 286], [860, 322], [892, 322]] }
   ],
   circuits: [
     {
       id: "circuito-activo",
       tag: "Circuito A · Custodia patrimonial",
       title: "Ciclo de vida del activo físico y sus asignaciones",
-      short: "Abarca desde el alta del equipo con serie única hasta su asignación, rotulado QR, control de cargos firmados y cierre o baja definitiva.",
+      short: "Conecta el inventario técnico con las asignaciones y cargos firmados que respaldan la custodia del equipo.",
       steps: [
         "Registro con serie única",
         "Etiqueta QR",
@@ -73,20 +166,19 @@ window.IT_ASSETS_DATA = {
         "Cargo físico + huella",
         "Escaneo y subida",
         "Consulta QR",
-        "Devolución o cierre"
+        "Devolución o cierre manual"
       ],
       bullets: [
-        "Los cargos de entrega y devolución pertenecen a la asignación del activo físico y respaldan la custodia patrimonial.",
-        "Un equipo principal puede vincular periféricos propios y listar accesorios incluidos sin mezclarlos con el inventario base.",
-        "Los equipos de infraestructura asignados a una sede física no generan cargo personal ni guardan estado de cargo.",
-        "Al cerrar una asignación, Soporte TI verifica el estado físico del equipo y actualiza manualmente el estado del activo."
+        "Los cargos de entrega y devolución pertenecen a la asignación del activo físico.",
+        "Equipos de infraestructura asignados a sede física no generan cargo personal.",
+        "Al cerrar una asignación, Soporte TI inspecciona el equipo y cambia su estado a mano."
       ]
     },
     {
       id: "circuito-colaborador",
       tag: "Circuito B · Gobernanza de la persona",
-      title: "Gobernanza documental del colaborador y cuentas de sistema",
-      short: "Separa los documentos propios de la persona (protocolo de políticas y altas o bajas de accesos lógicos) de la custodia de equipos físicos.",
+      title: "Gobernanza documental del colaborador y cuentas",
+      short: "Separa la documentación ligada al colaborador (protocolo y altas/bajas de accesos) de la custodia física.",
       steps: [
         "Ficha del colaborador",
         "Solicitud externa de ingreso",
@@ -96,90 +188,65 @@ window.IT_ASSETS_DATA = {
         "Cese y PDF de baja"
       ],
       bullets: [
-        "El Protocolo de Informática y Comunicaciones se vincula al colaborador y requiere capacitación, firma manuscrita y huella.",
-        "Las cuentas en correo, dominio, VPN y sistemas corporativos se crean fuera de la app; la aplicación documenta y emite el PDF de alta o baja.",
-        "Los formatos de alta y baja de cuentas se archivan en formato PDF sin requerir firma manuscrita.",
-        "En un reingreso se reactiva la ficha del colaborador y se generan un nuevo formato de alta y un nuevo protocolo."
+        "El Protocolo de Informática y Comunicaciones se vincula a la persona y exige capacitación, firma y huella.",
+        "Las cuentas reales se crean o revocan fuera de la app; la aplicación documenta y emite PDF sin firma.",
+        "En un reingreso se reactiva la ficha existente y se emiten nuevo alta y nuevo protocolo."
       ]
     }
   ],
-  webApps: [
+  dataModel: [
     {
-      code: "Web App 01",
-      title: "Generador de etiquetas QR",
-      summary: "Recibe el identificador desde AppSheet, muestra datos clave del equipo y genera el PDF con código QR para impresión térmica y rotulado físico.",
-      tags: ["Solo lectura", "PDF con QR", "Rotulado físico"]
+      book: "Libro 1 · Base de Activos TI",
+      stats: "24 tablas · 145 campos",
+      accent: "sheets",
+      groups: [
+        { name: "Inventario y jerarquía", detail: "ACTIVO_TI, especificaciones por categoría, accesorios incluidos, relación equipo principal/periférico y proveedores de alquiler." },
+        { name: "Asignaciones y custodia", detail: "ASIGNACION (persona, sede o régimen operativo), fechas de inicio/cierre, observaciones, fotos y enlaces a cargos firmados." },
+        { name: "Cuentas y documentos", detail: "USUARIOS_SISTEMA, DETALLE_USUARIOS_SISTEMA (17 tipos de acceso) y FORMATOS_PROCEDIMIENTO_ADICIONALES (protocolo, alta y baja)." },
+        { name: "Catálogos técnicos", detail: "Categorías, tipos de activo, marcas, modelos dependientes, procedencias, estados del activo y compras auxiliares." }
+      ]
     },
     {
-      code: "Web App 02",
-      title: "Consulta de información QR",
-      summary: "Al escanear la etiqueta externa valida correo corporativo de TI y despliega la ficha digital de solo lectura exportable como imagen.",
-      tags: ["Validación TI", "Ficha digital", "Solo lectura"]
-    },
-    {
-      code: "Web App 03",
-      title: "Generador y descarga de cargos",
-      summary: "Genera el cargo individual según la empresa y tipo del activo. Entrega con firma y huella; devolución sobre el mismo documento sin nueva huella.",
-      tags: ["10 tipos de equipo", "Firma y huella", "Entrega y devolución"]
-    },
-    {
-      code: "Web App 04",
-      title: "Generación de cargos masivo",
-      summary: "Permite filtrar y seleccionar varios equipos homogéneos para una sola persona, emitir un único PDF y distribuir el escaneo firmado a todas las asignaciones.",
-      tags: ["Acceso TI", "Validación de encabezado", "Subida masiva automática"]
-    },
-    {
-      code: "Web App 05",
-      title: "Protocolo de informática y comunicaciones",
-      summary: "Emite el documento normativo ligado al colaborador para capacitación presencial, firma manuscrita con huella y archivo en documentos adicionales.",
-      tags: ["Ligado al colaborador", "Firma y huella", "Política interna"]
-    },
-    {
-      code: "Web App 06",
-      title: "Formatos de alta y baja de usuarios",
-      summary: "Desde una misma acción genera el PDF de alta o de baja de cuentas de sistema documentadas en la app, para archivo directo sin firma.",
-      tags: ["Alta y baja", "Sin firma", "Accesos lógicos"]
+      book: "Libro 2 · Base Organizacional",
+      stats: "7 tablas · 30 campos",
+      accent: "appsheet",
+      groups: [
+        { name: "Estructura empresarial", detail: "Empresas del grupo, sedes físicas y catálogo de ubicaciones operativas por empresa y sede." },
+        { name: "Organigrama", detail: "Áreas definidas por tipo de empresa y puestos dependientes de cada área." },
+        { name: "Directorio de colaboradores", detail: "EMPLEADO con identificación, empresa, sede, área, puesto, régimen (empleado u obrero) y estado (Activo o Inactivo)." }
+      ]
     }
   ],
-  assetStates: [
-    "En stock",
-    "Asignado",
-    "En reparación",
-    "Malogrado",
-    "Baja definitiva",
-    "Devuelto (solo alquilados)"
-  ],
-  cargoStates: [
-    "Cargo pendiente (sin archivo de entrega)",
-    "Cargo subido (entrega firmada adjunta)",
-    "Cargo cerrado (devolución adjunta)"
-  ],
-  keyRules: [
-    "Solo se asigna un activo en estado En stock, sin asignación abierta y a un colaborador Activo.",
-    "La serie del equipo es obligatoria y única en todo el inventario.",
-    "Un equipo con Cargo pendiente no puede pasar al estado En reparación.",
-    "Cerrar una asignación no cambia el estado del activo de forma automática: Soporte TI lo actualiza tras inspección física.",
-    "Las asignaciones a sede física solo admiten activos de infraestructura y no llevan cargo personal."
-  ],
-  scenarios: [
-    { code: "Escenario 01", title: "Ingreso completo de colaborador", summary: "Registro de ficha, documentación de cuentas de alta, firma de protocolo y asignación de laptop con etiqueta QR y cargo firmado." },
-    { code: "Escenario 02", title: "Entrega masiva de flota y devolución parcial", summary: "Selección homogénea en Web App de cargos masivos, subida automática del PDF firmado y cierre individual de equipos devueltos." },
-    { code: "Escenario 03", title: "Reparación con equipo de respaldo", summary: "Paso a En reparación (bloqueado si falta cargo), préstamo temporal de respaldo con cargo propio y cierre al retorno del equipo original." },
-    { code: "Escenario 04", title: "Traslado de sede, cambio de puesto o empresa", summary: "Reglas diferenciadas entre visita temporal, traslado definitivo dentro de la misma empresa y cambio de razón social." },
-    { code: "Escenario 05", title: "Cese con devolución frente a pérdida o robo", summary: "Devolución en el mismo cargo sin nueva huella y baja de cuentas; o cierre documentado para valoración y descuento externo." },
-    { code: "Escenario 06", title: "Consulta operativa rápida por QR", summary: "Búsqueda de responsable y estado en segundos mediante cámara externa (ficha digital) o lector interno de AppSheet (edición)." }
-  ],
-  dataSummary: {
-    books: [
-      { title: "Libro 1 · Base de Activos TI", detail: "24 tablas y 145 campos: inventario principal, asignaciones, cuentas de sistema, documentos adicionales, especificaciones y catálogos operativos." },
-      { title: "Libro 2 · Base Organizacional", detail: "7 tablas y 30 campos: empresas, sedes físicas, ubicaciones operativas, áreas, puestos y directorio de colaboradores." }
-    ],
-    outOfScope: [
-      "Compra de equipos y órdenes de adquisición (gestión de Logística).",
-      "Valor contable, depreciación y baja financiera en ERP (gestión de Contabilidad).",
-      "Cálculo y aplicación de descuentos por planilla (gestión de Recursos Humanos).",
-      "Diagnóstico técnico y mantenimiento correctivo (procedimiento de mantenimiento).",
-      "Creación o desactivación directa de cuentas en correo, directorio activo o ERP."
-    ]
-  }
+  governance: [
+    {
+      tag: "Roles y seguridad",
+      title: "Control de acceso y protección de datos",
+      items: [
+        "Solo el personal autorizado de TI ingresa a AppSheet y a las Web Apps corporativas.",
+        "Una única cuenta administradora puede eliminar registros; el resto de TI no puede borrar datos.",
+        "Consulta QR y Cargos masivos validan el correo del dominio corporativo antes de mostrar información.",
+        "Tratamiento de datos personales y huella respaldado por autorización formal vigente (Ley N.° 29733)."
+      ]
+    },
+    {
+      tag: "Automatización real",
+      title: "Qué es automático y qué es manual",
+      items: [
+        "Automático: cálculo del estado del cargo (Pendiente → Subido → Cerrado) según archivos adjuntos.",
+        "Automático: generación de PDF/QR y replicación del cargo masivo firmado a todas las asignaciones del lote.",
+        "Manual: cambio de estado del activo tras devolución o siniestro, previa inspección física de TI.",
+        "Sin bots ni correos: la aplicación no dispara notificaciones automáticas ni altera cuentas externas."
+      ]
+    },
+    {
+      tag: "Delimitaciones",
+      title: "Fuera del alcance de la aplicación",
+      items: [
+        "Compra de equipos y gestión de órdenes de adquisición (área de Logística).",
+        "Valorización, depreciación, centro de costo y baja contable en ERP (Contabilidad).",
+        "Cálculo y ejecución de descuentos por planilla o liquidación (Recursos Humanos).",
+        "Diagnóstico técnico, mantenimiento correctivo y creación real de cuentas en sistemas externos."
+      ]
+    }
+  ]
 };

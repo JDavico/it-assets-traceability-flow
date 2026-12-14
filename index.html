@@ -15,8 +15,8 @@
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
-            <rect x="2" y="2" width="32" height="32" rx="9" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2"/>
+          <svg viewBox="0 0 36 36" width="30" height="30" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
             <rect x="8" y="8" width="8" height="8" rx="2" fill="currentColor"/>
             <rect x="20" y="8" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/>
             <rect x="8" y="20" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/>
@@ -24,13 +24,28 @@
           </svg>
         </div>
         <div class="brand-copy">
-          <span class="eyebrow">Solución low-code · Gestión de activos de TI</span>
           <h1 class="brand-title">IT Assets Traceability App</h1>
         </div>
       </div>
 
+      <nav class="main-nav" aria-label="Secciones del sistema">
+        <div class="nav-pills" role="tablist" aria-label="Vistas interactivas">
+          <button type="button" class="nav-tab" role="tab" id="tab-bpmn" data-view="bpmn" aria-controls="view-bpmn" aria-selected="true">
+            <span class="tab-num">01</span>
+            <span class="tab-text">Flujo BPMN</span>
+          </button>
+          <button type="button" class="nav-tab" role="tab" id="tab-webapps" data-view="webapps" aria-controls="view-webapps" aria-selected="false">
+            <span class="tab-num">02</span>
+            <span class="tab-text">6 Web Apps</span>
+          </button>
+          <button type="button" class="nav-tab" role="tab" id="tab-arquitectura" data-view="arquitectura" aria-controls="view-arquitectura" aria-selected="false">
+            <span class="tab-num">03</span>
+            <span class="tab-text">Arquitectura</span>
+          </button>
+        </div>
+      </nav>
+
       <div class="topbar-actions" role="group" aria-label="Controles de visualización">
-        <span class="stage-pill" id="build-pill" title="Plataforma Google Workspace">AppSheet · Apps Script · Sheets · Drive</span>
         <button type="button" class="icon-btn" id="btn-theme" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema (tecla T)">
           <span class="btn-icon" aria-hidden="true" id="theme-icon">◐</span>
           <span class="btn-label" id="theme-label">Oscuro</span>
@@ -41,23 +56,6 @@
         </button>
       </div>
     </div>
-
-    <nav class="main-nav" aria-label="Secciones del sistema">
-      <div class="nav-inner" role="tablist" aria-label="Vistas interactivas">
-        <button type="button" class="nav-tab" role="tab" id="tab-bpmn" data-view="bpmn" aria-controls="view-bpmn" aria-selected="true">
-          <span class="tab-num">01</span>
-          <span class="tab-text">Flujo BPMN</span>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-arquitectura" data-view="arquitectura" aria-controls="view-arquitectura" aria-selected="false">
-          <span class="tab-num">02</span>
-          <span class="tab-text">Arquitectura</span>
-        </button>
-        <button type="button" class="nav-tab" role="tab" id="tab-webapps" data-view="webapps" aria-controls="view-webapps" aria-selected="false">
-          <span class="tab-num">03</span>
-          <span class="tab-text">6 Web Apps</span>
-        </button>
-      </div>
-    </nav>
   </header>
 
   <main id="main-content" class="app-main is-bpmn-mode" tabindex="-1">
@@ -86,46 +84,7 @@
       </div>
     </section>
 
-    <!-- Vista 02: Arquitectura (Etapa 1 conservada intacta) -->
-    <section id="view-arquitectura" class="view-panel" role="tabpanel" aria-labelledby="tab-arquitectura" hidden>
-      <div class="hero-strip" aria-label="Resumen arquitectónico del sistema">
-        <div class="hero-copy">
-          <h2 class="hero-heading">Flujo completo de operación y trazabilidad</h2>
-          <p class="hero-desc">
-            Plataforma integrada sobre Google Workspace que articula el ciclo de vida del activo físico y la gobernanza documental del colaborador en un grupo empresarial multisede.
-          </p>
-        </div>
-        <dl class="kpi-grid" id="kpi-grid" aria-label="Componentes del sistema"></dl>
-      </div>
-
-      <div class="panel-header">
-        <div>
-          <h3>Arquitectura en cuatro capas y circuitos operativos</h3>
-          <p>Haz clic en cualquier capa o módulo para consultar su responsabilidad exacta y las reglas confirmadas del sistema.</p>
-        </div>
-        <div class="legend-inline" aria-label="Leyenda de capas">
-          <span class="legend-item"><i class="dot dot-appsheet"></i>AppSheet</span>
-          <span class="legend-item"><i class="dot dot-sheets"></i>Google Sheets</span>
-          <span class="legend-item"><i class="dot dot-script"></i>Apps Script</span>
-          <span class="legend-item"><i class="dot dot-drive"></i>Google Drive</span>
-        </div>
-      </div>
-
-      <div class="workspace-grid">
-        <div class="stage-surface" id="maestro-stage">
-          <div class="layers-board" id="layers-board" aria-label="Capas de arquitectura"></div>
-          <div class="circuits-split" id="circuits-split" aria-label="Circuitos del sistema"></div>
-        </div>
-        <aside class="inspector" id="maestro-inspector" aria-live="polite">
-          <div class="inspector-badge">Inspector de arquitectura</div>
-          <h4 id="inspector-title">Selecciona una capa o circuito</h4>
-          <p id="inspector-summary">Usa las tarjetas de la izquierda para inspeccionar qué entra, qué sale, qué tablas participan y qué restricciones reales aplica la aplicación.</p>
-          <ul class="inspector-list" id="inspector-bullets"></ul>
-        </aside>
-      </div>
-    </section>
-
-    <!-- Vista 03: 6 Web Apps (subflujos BPMN a pantalla completa, sin texto extra) -->
+    <!-- Vista 02: 6 Web Apps (subflujos BPMN a pantalla completa, sin texto extra) -->
     <section id="view-webapps" class="view-panel view-bpmn-full" role="tabpanel" aria-labelledby="tab-webapps" hidden>
       <div class="webapp-subbar" role="tablist" aria-label="Seleccionar Web App">
         <div class="webapp-tabs" id="webapp-tabs"></div>
@@ -150,6 +109,49 @@
             <ul class="inspector-list" id="wa-ins-rules"></ul>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <!-- Vista 03: Arquitectura a pantalla completa -->
+    <section id="view-arquitectura" class="view-panel arch-panel-full" role="tabpanel" aria-labelledby="tab-arquitectura" hidden>
+      <div class="arch-toolbar">
+        <div class="arch-subtabs-bar" role="tablist" aria-label="Vistas de arquitectura">
+          <button type="button" class="arch-subtab" role="tab" data-arch-tab="diagrama" aria-selected="true">Diagrama de componentes</button>
+          <button type="button" class="arch-subtab" role="tab" data-arch-tab="circuitos" aria-selected="false">Dos circuitos operativos</button>
+          <button type="button" class="arch-subtab" role="tab" data-arch-tab="datos" aria-selected="false">Base de datos (31 tablas)</button>
+          <button type="button" class="arch-subtab" role="tab" data-arch-tab="seguridad" aria-selected="false">Seguridad y alcance</button>
+        </div>
+        <dl class="kpi-strip" id="kpi-grid" aria-label="Indicadores estructurales"></dl>
+      </div>
+
+      <div id="arch-tab-diagrama" class="arch-subpanel is-diagram">
+        <div class="arch-diagram-layout">
+          <div class="arch-canvas-card">
+            <div class="arch-canvas-head">
+              <span class="arch-canvas-hint">Haz clic en un bloque para aislar sus flujos</span>
+              <button type="button" class="arch-reset-btn" id="btn-arch-all">Ver todas las conexiones</button>
+            </div>
+            <div id="arch-svg-mount" class="arch-svg-mount"></div>
+          </div>
+          <aside class="inspector arch-inspector" id="arch-inspector" aria-live="polite">
+            <div class="inspector-badge" id="arch-ins-tag">Capa 01 · Interfaz móvil y web</div>
+            <h4 id="arch-ins-title">AppSheet</h4>
+            <p id="arch-ins-summary"></p>
+            <ul class="inspector-list" id="arch-ins-bullets"></ul>
+          </aside>
+        </div>
+      </div>
+
+      <div id="arch-tab-circuitos" class="arch-subpanel" hidden>
+        <div class="circuits-split" id="circuits-split"></div>
+      </div>
+
+      <div id="arch-tab-datos" class="arch-subpanel" hidden>
+        <div class="books-grid" id="books-grid"></div>
+      </div>
+
+      <div id="arch-tab-seguridad" class="arch-subpanel" hidden>
+        <div class="gov-grid" id="gov-grid"></div>
       </div>
     </section>
   </main>
